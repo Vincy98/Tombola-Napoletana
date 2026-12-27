@@ -1,6 +1,6 @@
 /* Tombola Napoletana: network-first (niente versioni miste tra telefoni),
    cache solo come riserva offline. Alza CACHE a ogni pubblicazione. */
-const CACHE = "tombola-v1";
+const CACHE = "tombola-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

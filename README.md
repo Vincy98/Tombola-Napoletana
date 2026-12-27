@@ -21,12 +21,12 @@ Installabile come app (PWA): Safari → Condividi → «Aggiungi alla schermata 
 
 Semplice come la prima volta, con le lezioni di Scorely e Ruota della Fortuna:
 
-- Trasporto **ntfy.sh**, messaggi JSON su topic = hash del codice stanza
+- Trasporto **MQTT pubblico su WebSocket** (broker EMQX, nessun account), messaggi JSON su topic = hash del codice stanza; ntfy.sh dal 16/12/2026 blocca la pubblicazione dalle pagine web
   (il codice non compare nel topic). Niente cifratura pesante: chi ha il codice
   vede la partita — è una tombola tra amici, non ci sono dati segreti.
 - **Traffico minimo**: broadcast solo quando succede un'azione; annuncio host
   ogni 60s; seek ospite con backoff esponenziale; `since=latest`, mai `since=all`
-  (la quota gratuita ntfy non si brucia in attesa).
+  (traffico minimo in attesa).
 - Stato piccolo (< 3400 byte anche a tabellone pieno), chunking di sicurezza
   oltre la soglia. Errore 429 mostrato in chiaro, mai fallimenti silenziosi.
 - Host autoritativo: solo il banditore chiama i numeri. Ospite che ricarica
@@ -42,7 +42,7 @@ non è disponibile: in quel caso si tocca il tabellone).
 
 ```bash
 node tests/run.mjs       # logica: chiamate, duplicati, estrazione, premi, parser vocale
-node tests/simulate.mjs  # simulazione host + 2 ospiti via JSON come su ntfy
+node tests/simulate.mjs  # simulazione host + 2 ospiti via JSON come sul trasporto online
 ```
 
 Smorfia napoletana: nomi tradizionali, fonte [Wikipedia](https://it.wikipedia.org/wiki/La_smorfia).
