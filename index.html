@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tombola Napoletana online</title>
+<meta name="description" content="La tombola napoletana online con gli amici: il banditore chiama i numeri, tutti i telefoni vedono tabellone e Smorfia in tempo reale, senza account.">
+<meta name="theme-color" content="#7a1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#fdf6e3; --bg2:#f7e8c3; --card:#fffdf6; --ink:#2b1608; --muted:#8a6d4f;
+  --red:#c1272d; --red-d:#7a1220; --gold:#e8a812; --gold-l:#ffd94d; --green:#1e7d55;
+  --line:#e8d5a8; --shadow:0 6px 24px rgba(122,18,32,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:radial-gradient(120% 90% at 50% 0%,var(--bg) 0%,var(--bg2) 100%);
+  color:var(--ink);min-height:100dvh;
+}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+header.top{text-align:center;padding:10px 0 4px}
+header.top .kicker{letter-spacing:.22em;font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase}
+h1{margin:2px 0 4px;font-size:34px;line-height:1.05;color:var(--red-d)}
+h1 .gold{color:var(--gold)}
+.sub{color:var(--muted);font-size:15px;margin:0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin:14px 0}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
+input[type=text],input[type=number]{
+  width:100%;font-size:18px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;
+  background:#fff;color:var(--ink);outline:none}
+input:focus{border-color:var(--gold)}
+.btn{
+  display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;font-size:18px;font-weight:800;
+  cursor:pointer;text-align:center;text-decoration:none;transition:transform .06s ease,filter .15s}
+.btn:active{transform:scale(.985)}
+.btn.red{background:linear-gradient(180deg,#d93a40,var(--red-d));color:#fff;box-shadow:0 6px 16px rgba(193,39,45,.35)}
+.btn.gold{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#4a2c00;box-shadow:0 6px 16px rgba(232,168,18,.35)}
+.btn.ghost{background:#fff;color:var(--red-d);border:2px solid var(--line)}
+.btn.green{background:linear-gradient(180deg,#27a06c,var(--green));color:#fff}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.small{font-size:15px;padding:11px 12px;border-radius:12px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.mt{margin-top:12px}.mt8{margin-top:8px}
+.hint{font-size:13.5px;color:var(--muted);line-height:1.45}
+.center{text-align:center}
+#err{display:none;background:#fde8e8;border:1.5px solid #f3b3b3;color:#8c1d18;border-radius:12px;
+  padding:11px 13px;font-size:15px;font-weight:600;margin:12px 0}
+#err.show{display:block}
+#toast{display:none;background:#e9f7ef;border:1.5px solid #a9dec2;color:#14532d;border-radius:12px;
+  padding:11px 13px;font-size:15px;font-weight:600;margin:12px 0}
+#toast.show{display:block}
+/* stanza */
+.roombar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.code{font-size:22px;font-weight:900;letter-spacing:.14em;color:var(--red-d)}
+.role{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
+  padding:5px 10px;border-radius:999px;background:var(--gold-l);color:#4a2c00}
+.role.guest{background:#e7eefc;color:#274b8f}
+.players{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);
+  border-radius:999px;padding:5px 11px 5px 7px;font-size:14px;font-weight:700}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:#c9c9c9}
+.chip.on .dot{background:#27a06c}
+.chip .who{color:var(--muted);font-weight:600;font-size:12px}
+/* numero grande */
+.stage{text-align:center;padding:8px 6px 2px}
+.disc{
+  width:172px;height:172px;margin:6px auto 4px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 32% 28%,#ff8a7a 0%,#e23b3b 42%,var(--red-d) 100%);
+  box-shadow:0 14px 30px rgba(122,18,32,.4),inset 0 -10px 22px rgba(0,0,0,.25),inset 0 8px 16px rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;color:#fff}
+.disc .n{font-size:84px;font-weight:900;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.disc.empty{background:radial-gradient(circle at 32% 28%,#fff 0%,#f3e3ba 55%,#e2c98d 100%);color:var(--muted)}
+.disc.empty .n{font-size:52px;text-shadow:none}
+.disc.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.55) rotate(-7deg)}100%{transform:scale(1) rotate(0)}}
+.smorfia{font-size:30px;font-weight:900;color:var(--red-d);line-height:1.15;margin-top:8px;min-height:36px}
+.trad{font-size:16px;color:var(--muted);font-style:italic;min-height:22px}
+.counter{font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.last{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px;min-height:34px}
+.last .b{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:var(--red-d)}
+.last .b:first-child{background:var(--red);border-color:var(--red-d);color:#fff}
+/* tabellone */
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.cell{
+  aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);background:#fffdf6;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#b49b72;
+  padding:0;cursor:default;font-family:inherit}
+button.cell{cursor:pointer}
+.cell.called{background:radial-gradient(circle at 32% 28%,#ff8a7a,#e23b3b 55%,var(--red-d));
+  color:#fff;border-color:var(--red-d);box-shadow:0 3px 8px rgba(193,39,45,.4)}
+.cell.lastcalled{outline:3px solid var(--gold);outline-offset:1px}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:9px;font-weight:600}
+/* premi */
+.prizes{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;text-align:center}
+.prize{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 2px}
+.prize .pn{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.prize .pv{font-size:17px;font-weight:900;color:var(--red-d)}
+.prize input{width:100%;border:0;background:transparent;text-align:center;font-size:17px;font-weight:900;
+  color:var(--red-d);padding:0;outline:none;font-family:inherit}
+.mic-on{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+.listening{font-size:14px;font-weight:800;color:var(--red);text-align:center;margin-top:8px;display:none}
+.listening.show{display:block}
+footer{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5;margin-top:18px}
+footer a{color:var(--red-d)}
+.hidden{display:none!important}
+dialog{border:0;border-radius:18px;padding:20px;max-width:92vw;width:380px;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(43,22,8,.45)}
+dialog h3{margin:0 0 8px;font-size:20px;color:var(--red-d)}
+@media (max-width:380px){.disc{width:148px;height:148px}.disc .n{font-size:72px}.cell{font-size:13px}h1{font-size:29px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">🎄 Tombola di Natale 🎄</div>
+    <h1>Tombola <span class="gold">Napoletana</span></h1>
+    <p class="sub">Il banditore chiama i numeri, tutti i telefoni vedono tabellone e Smorfia in tempo reale. Senza account.</p>
+  </header>
+
+  <div id="err" role="alert"></div>
+  <div id="toast" role="status"></div>
+
+  <!-- HOME -->
+  <section id="screen-home">
+    <div class="card">
+      <label class="f" for="name">Il tuo nome</label>
+      <input type="text" id="name" maxlength="20" placeholder="Es. Vincenzo" autocomplete="name">
+      <button class="btn red mt" id="btn-create">🎩 Crea una stanza (sei il banditore)</button>
+      <p class="hint mt8 center">Crei la stanza, inviti gli amici col link e chiami tu i numeri.</p>
+    </div>
+    <div class="card">
+      <label class="f" for="join-code">Hai un codice stanza?</label>
+      <input type="text" id="join-code" maxlength="10" placeholder="Codice di 10 caratteri" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.12em">
+      <button class="btn gold mt" id="btn-join">Entra nella stanza</button>
+      <p class="hint mt8 center">Oppure apri direttamente il link che ti ha mandato il banditore.</p>
+    </div>
+    <div class="card" id="resume-card" style="display:none">
+      <p class="hint" style="margin:0 0 10px"><b>Hai una stanza da banditore aperta</b> su questo telefono. Vuoi riprenderla?</p>
+      <div class="row">
+        <button class="btn red small" id="btn-resume">Riprendi la stanza</button>
+        <button class="btn ghost small" id="btn-forget">Dimenticala</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STANZA -->
+  <section id="screen-room" class="hidden">
+    <div class="card">
+      <div class="roombar">
+        <div>
+          <div class="hint" style="font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px">Codice stanza</div>
+          <div class="code" id="room-code">—</div>
+        </div>
+        <span class="role" id="room-role">Banditore</span>
+      </div>
+      <div class="row mt">
+        <a class="btn green small" id="btn-whatsapp" href="#" target="_blank" rel="noopener">💬 Invita su WhatsApp</a>
+        <button class="btn ghost small" id="btn-copy">Copia link</button>
+      </div>
+      <div class="players" id="players"></div>
+      <p class="hint mt8" id="room-hint"></p>
+    </div>
+
+    <div class="card stage">
+      <div class="counter" id="counter">0 / 90 numeri usciti</div>
+      <div class="disc empty" id="disc"><div class="n" id="disc-n">?</div></div>
+      <div class="smorfia" id="smorfia">Pronti a iniziare?</div>
+      <div class="trad" id="trad">Il banditore chiama il primo numero</div>
+      <div class="last" id="last"></div>
+    </div>
+
+    <div class="card" id="host-controls">
+      <button class="btn red" id="btn-draw">🎱 Estrai dal sacchetto</button>
+      <button class="btn gold mt" id="btn-mic">🎙️ Chiama a voce</button>
+      <div class="listening" id="listening">🔴 In ascolto… dì il numero, es. «venticinque»</div>
+      <p class="hint mt8 center" id="mic-hint">Oppure tocca il numero sul tabellone qui sotto.</p>
+      <div class="row mt">
+        <button class="btn ghost small" id="btn-undo">↩️ Annulla ultimo</button>
+        <button class="btn ghost small" id="btn-reset">🔄 Nuova partita</button>
+      </div>
+    </div>
+    <div class="card hidden" id="guest-note">
+      <p class="hint center" style="margin:0;font-size:15px">👀 Stai guardando la partita: i numeri li chiama il banditore, tu segna la tua cartella!</p>
+    </div>
+
+    <div class="card">
+      <div class="board" id="board"></div>
+      <div class="legend"><span>Tabellone 1–90</span><span id="legend-left">90 nel sacchetto</span></div>
+    </div>
+
+    <div class="card">
+      <label class="f">Premi in palio (€)</label>
+      <div class="prizes" id="prizes"></div>
+      <p class="hint mt8" id="prizes-hint">Ambo, terno, quaterna, quintina e tombola: chi fa la combinazione prende il premio.</p>
+    </div>
+
+    <button class="btn ghost" id="btn-leave">Esci dalla stanza</button>
+  </section>
+
+  <footer>
+    Smorfia napoletana: nomi tradizionali (fonte: <a href="https://it.wikipedia.org/wiki/La_smorfia" target="_blank" rel="noopener">Wikipedia</a>).<br>
+    Chi ha il codice stanza vede la partita: è una tombola tra amici, non ci sono dati segreti.<br>
+    Se il telefono del banditore si chiude, la partita si ferma finché non rientra.
+  </footer>
+</div>
+
+<dialog id="dlg-reset">
+  <h3>Nuova partita?</h3>
+  <p class="hint">Il tabellone si azzera per tutti i telefoni collegati e si ricomincia da capo.</p>
+  <div class="row mt">
+    <button class="btn ghost small" id="dlg-reset-no">Annulla</button>
+    <button class="btn red small" id="dlg-reset-yes">Sì, azzera tutto</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+/*LOGIC-BEGIN*/
+/* ===== Logica pura (testata in tests/) ===== */
+const SMORFIA = [
+["L'Italia","L'Italia"],["'A piccerella","La bambina"],["'A jatta","La gatta"],["'O puorco","Il maiale"],
+["'A mano","La mano"],["Chella ca guarda 'nterra","Quella che guarda a terra"],["'O vasetto","Il vasetto"],
+["'A Madonna","La Madonna"],["'A figliata","La figliolanza"],["'E fasule","I fagioli"],
+["'E suricille","I topolini"],["'E surdate","I soldati"],["Sant'Antonio","Sant'Antonio"],
+["'O 'mbriaco","L'ubriaco"],["'O guaglione","Il ragazzo"],["'O culo","Il culo"],
+["'A disgrazia","La disgrazia"],["'O sanghe","Il sangue"],["'A resata","La risata"],["'A festa","La festa"],
+["'A femmena annura","La donna nuda"],["'O pazzo","Il pazzo"],["'O scemo","Lo scemo"],
+["'E gguardie","Le guardie"],["Natale","Natale"],["Nanninella","Sant'Anna"],
+["'O cantaro","Il pitale"],["'E zizze","Le tette"],["'O pate d''e criature","Il padre dei bambini"],
+["'E palle d''o tenente","Le palle del tenente"],["'O padrone 'e casa","Il padrone di casa"],
+["'O capitone","Il capitone"],["Ll'anne 'e Cristo","Gli anni di Cristo"],["'A capa","La testa"],
+["Ll'auciello","L'uccello"],["'E castagnelle","I petardi"],["'O monaco","Il monaco"],
+["'E mmazzate","Le botte"],["'A funa 'ncanna","La corda al collo"],["'A paposcia","L'ernia"],
+["'O curtiello","Il coltello"],["'O ccafè","Il caffè"],["'A femmena 'o balcone","La donna al balcone"],
+["'E ccancelle","I cancelli"],["'O vino bbuono","Il vino buono"],["'E denare","I soldi"],
+["'O muorto","Il morto"],["'O muorto che pparla","Il morto che parla"],["'O piezzo 'e carne","Il pezzo di carne"],
+["'O ppane","Il pane"],["'O ciardino","Il giardino"],["'A mamma","La mamma"],["'O viecchio","Il vecchio"],
+["'O cappiello","Il cappello"],["'A museca","La musica"],["'A caruta","La caduta"],
+["'O scartellato","Il gobbo"],["'O paccotto","Il pacco"],["'E pile","I peli"],["Se lamenta","Si lamenta"],
+["'O cacciatore","Il cacciatore"],["'O muorto acciso","Il morto ammazzato"],["'A sposa","La sposa"],
+["'A sciammeria","La marsina"],["'O chianto","Il pianto"],["'E ddoje zetelle","Le due zitelle"],
+["'O totano int'a chitarra","Il totano nella chitarra"],["'A zuppa cotta","La zuppa cotta"],
+["Sott'e ncoppa","Sotto e sopra"],["'O palazzo","Il palazzo"],["Ll'ommo 'e merda","L'uomo di merda"],
+["'A maraviglia","La meraviglia"],["'O spitale","L'ospedale"],["'A rotta","La grotta"],
+["Pulicenella","Pulcinella"],["'A funtana","La fontana"],["'E diavule","I diavoli"],
+["'A bella figliola","La bella ragazza"],["'O mariuolo","Il ladro"],["'A vocca","La bocca"],
+["'E sciure","I fiori"],["'A tavula 'mbandita","La tavola imbandita"],["'O maletiempo","Il maltempo"],
+["'A cchiesa","La chiesa"],["Ll'aneme d''o priatorio","Le anime del purgatorio"],
+["'A puteca","La bottega"],["'E perucchie","I pidocchi"],["'E casecavalle","I caciocavalli"],
+["'A vecchia","La vecchia"],["'A paura","La paura"]
+];
+const PRIZE_KEYS = ["ambo","terno","quaterna","quintina","tombola"];
+const PRIZE_LABELS = {ambo:"Ambo",terno:"Terno",quaterna:"Quaterna",quintina:"Quintina",tombola:"Tombola"};
+const DEFAULT_PRIZES = {ambo:0.5,terno:1,quaterna:1,quintina:1.5,tombola:3};
+const MAX_PLAYERS = 12;
+
+function createState(){ return { called:[], prizes:Object.assign({},DEFAULT_PRIZES) }; }
+function isValidNumber(n){ return Number.isInteger(n) && n>=1 && n<=90; }
+function callNumber(state,n){
+  if(!isValidNumber(n)) return {ok:false,err:"Numero non valido: deve essere da 1 a 90."};
+  if(state.called.includes(n)) return {ok:false,already:true,err:"Il "+n+" è già uscito!"};
+  state.called.push(n);
+  return {ok:true,n};
+}
+function undoLast(state){
+  if(!state.called.length) return {ok:false,err:"Nessun numero da annullare."};
+  return {ok:true,n:state.called.pop()};
+}
+function resetGame(state){ state.called=[]; return {ok:true}; }
+function remaining(state){
+  const out=[]; for(let i=1;i<=90;i++) if(!state.called.includes(i)) out.push(i); return out;
+}
+function drawRandom(state,rng){
+  const left=remaining(state);
+  if(!left.length) return {ok:false,err:"Sacchetto vuoto: sono usciti tutti e 90!"};
+  const r=(rng||Math.random)();
+  const n=left[Math.min(left.length-1,Math.floor(r*left.length))];
+  return callNumber(state,n);
+}
+function setPrizes(state,p){
+  if(!p||typeof p!=="object") return {ok:false,err:"Premi non validi."};
+  for(const k of PRIZE_KEYS){
+    const v=Number(p[k]);
+    if(!isFinite(v)||v<0||v>100000) return {ok:false,err:"Premio "+PRIZE_LABELS[k]+" non valido."};
+    state.prizes[k]=Math.round(v*100)/100;
+  }
+  return {ok:true};
+}
+/* Solo il banditore (host) può modificare la partita. */
+function applyHostAction(state,isHost,action,rng){
+  if(!isHost) return {ok:false,err:"Solo il banditore chiama i numeri."};
+  if(!action||typeof action.type!=="string") return {ok:false,err:"Azione non valida."};
+  switch(action.type){
+    case "call": return callNumber(state,action.n);
+    case "draw": return drawRandom(state,rng);
+    case "undo": return undoLast(state);
+    case "reset": return resetGame(state);
+    case "prizes": return setPrizes(state,action.prizes);
+    default: return {ok:false,err:"Azione sconosciuta."};
+  }
+}
+function publicState(state){
+  return { called:state.called.slice(), prizes:Object.assign({},state.prizes) };
+}
+function sanitizePublicState(p){
+  if(!p||!Array.isArray(p.called)) return null;
+  const called=[];
+  for(const n of p.called) if(isValidNumber(n)&&!called.includes(n)) called.push(n);
+  const st={called,prizes:Object.assign({},DEFAULT_PRIZES)};
+  if(p.prizes) setPrizes(st,p.prizes);
+  return st;
+}
+/* Parser vocale italiano: "venticinque" -> 25, "trentotto" -> 38, cifre ok. */
+const NUM_WORDS=(()=> {
+  const units=["","uno","due","tre","quattro","cinque","sei","sette","otto","nove"];
+  const teens={dieci:10,undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,sedici:16,
+    diciassette:17,diciotto:18,diciannove:19};
+  const tens={venti:20,trenta:30,quaranta:40,cinquanta:50,sessanta:60,settanta:70,ottanta:80,novanta:90};
+  const m={};
+  units.forEach((w,i)=>{ if(w) m[w]=i; });
+  Object.assign(m,teens,tens);
+  for(const [tw,tv] of Object.entries(tens)){
+    for(let u=1;u<=9;u++){
+      let w=tw+units[u];
+      if(u===1||u===8) w=tw.slice(0,-1)+units[u]; /* ventuno, ventotto */
+      m[w]=tv+u;
+      if(u===3){ m[w]=tv+u; m[tw+"tre"]=tv+u; m[w+"́"]=tv+u; }
+    }
+  }
+  m["ventuno"]=21; m["ventiuno"]=21; m["trentuno"]=31; m["trentauno"]=31;
+  return m;
+})();
+function normalizeText(s){
+  return String(s||"").toLowerCase()
+    .replace(/[àá]/g,"a").replace(/[èé]/g,"e").replace(/[ìí]/g,"i")
+    .replace(/[òó]/g,"o").replace(/[ùú]/g,"u")
+    .replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+}
+function parseItalianNumber(text){
+  const t=normalizeText(text);
+  if(!t) return null;
+  const digit=t.match(/\b(\d{1,3})\b/);
+  const words=t.split(" ");
+  let found=null;
+  for(const w of words){
+    if(NUM_WORDS[w]!==undefined) found=NUM_WORDS[w];
+    /* parola composta incollata già in mappa; prova anche "venti cinque" */
+  }
+  for(let i=0;i<words.length-1;i++){
+    const joined=words[i]+words[i+1];
+    if(NUM_WORDS[joined]!==undefined) found=NUM_WORDS[joined];
+    const a=NUM_WORDS[words[i]], b=NUM_WORDS[words[i+1]];
+    if(a!==undefined&&b!==undefined&&a%10===0&&a>=20&&b>=1&&b<=9) found=a+b;
+  }
+  if(found!==null) return isValidNumber(found)?found:null;
+  if(digit){ const n=parseInt(digit[1],10); return isValidNumber(n)?n:null; }
+  return null;
+}
+/*LOGIC-END*/
+
+/* ===== Online semplice come la prima volta (lezioni Scorely/Ruota) =====
+   - ntfy.sh, messaggi JSON in chiaro su topic = hash del codice stanza
+     (il codice non compare nel topic; chi ha il codice vede la partita:
+     è tombola tra amici, niente dati segreti, niente cifratura pesante).
+   - Broadcast SOLO sulle azioni. Annuncio host ogni 60s, seek ospite con
+     backoff 6s->48s, discover since=latest, mai since=all.
+   - Stato piccolo (<3400 byte); chunking di sicurezza oltre la soglia.
+   - 429 visibile, mai fallire in silenzio. Protocol version pv. */
+const PV = 1;
+const NTFY = "https://ntfy.sh/";
+const CODE_CH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const hash = s => { let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);
+    h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0"); };
+const topicFor = code => "tombola-" + hash("tombola|"+code) + hash(code+"|tombola");
+
+function chunkSplit(body){
+  if(body.length<=3400) return [body];
+  const id=hash(body.length+"|"+Math.random()+"|"+Date.now()),parts=[];
+  for(let i=0;i<body.length;i+=3000) parts.push(body.slice(i,i+3000));
+  return parts.map((d,p)=>JSON.stringify({chunk:id,p,t:parts.length,d}));
+}
+const chunkBuf={};
+function reassemble(code,msg){
+  if(!msg.startsWith('{"chunk"')) return msg;
+  try{
+    const c=JSON.parse(msg);
+    if(!c||typeof c.chunk!=="string"||!Number.isInteger(c.p)||!Number.isInteger(c.t)||c.t<2||c.t>40) return null;
+    const k=code+"|"+c.chunk, b=chunkBuf[k]||(chunkBuf[k]={t:c.t,parts:{}});
+    b.parts[c.p]=c.d;
+    if(Object.keys(b.parts).length<c.t) return null;
+    delete chunkBuf[k];
+    let out=""; for(let i=0;i<c.t;i++){ if(typeof b.parts[i]!=="string") return null; out+=b.parts[i]; }
+    return out;
+  }catch(e){ return null; }
+}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => { const a=crypto.getRandomValues(new Uint8Array(8));
+  return Array.from(a,x=>x.toString(16).padStart(2,"0")).join(""); };
+const genCode = () => { const a=crypto.getRandomValues(new Uint8Array(10));
+  let s=""; for(const x of a) s+=CODE_CH[x%CODE_CH.length]; return s; };
+const fmtEur = v => (Math.round(v*100)/100).toLocaleString("it-IT",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+" €";
+
+let me = { id: localStorage.getItem("tombola_id")||uid(),
+           name: localStorage.getItem("tombola_name")||"" };
+localStorage.setItem("tombola_id", me.id);
+let room = null; /* {code,role,es,seen,players:[{id,name,host,lastSeen}],state,seq,gotState,
+                      announceTimer,seekTimer,seekDelay,presenceTimer} */
+let blockedUntil = 0, postQueue = Promise.resolve(), toastTimer = null;
+
+function showErr(m){ const e=$("#err"); e.textContent=m; e.classList.add("show"); }
+function clearErr(){ $("#err").classList.remove("show"); }
+function showToast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),3500); }
+
+function post(code,obj){
+  const run = async () => {
+    if(Date.now()<blockedUntil) return false;
+    try{
+      const body = JSON.stringify(obj);
+      for(const part of chunkSplit(body)){
+        const r = await fetch(NTFY+topicFor(code),{method:"POST",body:part});
+        if(r.status===429){
+          blockedUntil = Date.now()+60000;
+          showErr("⚠️ Limite messaggi online raggiunto: aspetta un minuto o cambia rete (Wi-Fi/dati) e riprova.");
+          return false;
+        }
+        if(!r.ok){ showErr("⚠️ Invio non riuscito ("+r.status+"). Controlla la connessione e riprova."); return false; }
+      }
+      return true;
+    }catch(e){ showErr("⚠️ Connessione assente: controlla internet e riprova."); return false; }
+  };
+  postQueue = postQueue.then(run,run);
+  return postQueue;
+}
+function send(obj){ obj.pv=PV; obj.from=me.id; obj.mid=uid(); return post(room.code,obj); }
+
+function connect(code){
+  const es = new EventSource(NTFY+topicFor(code)+"/sse?since=latest");
+  es.onmessage = ev => {
+    let data; try{ data=JSON.parse(ev.data); }catch(e){ return; }
+    if(!data||data.event!=="message"||typeof data.message!=="string") return;
+    const full = reassemble(code,data.message); if(!full) return;
+    let d; try{ d=JSON.parse(full); }catch(e){ return; }
+    if(!d||typeof d!=="object"||d.from===me.id||!d.mid) return;
+    if(room && room.seen[d.mid]) return;
+    if(room) room.seen[d.mid]=1;
+    if(d.pv!==PV){ showErr("⚠️ Un telefono nella stanza usa una versione diversa dell'app: ricaricate tutti la pagina."); return; }
+    onMsg(d);
+  };
+  es.onerror = () => {}; /* EventSource riprova da solo */
+  return es;
+}
+
+function broadcast(){
+  if(!room||room.role!=="host") return;
+  room.seq++;
+  send({ t:"state", seq:room.seq,
+         players: room.players.map(p=>({id:p.id,name:p.name,host:!!p.host})),
+         pub: publicState(room.state) });
+  try{ localStorage.setItem("tombola_host", JSON.stringify(
+    {code:room.code, players:room.players, state:room.state, seq:room.seq})); }catch(e){}
+}
+
+function onMsg(d){
+  if(!room) return;
+  if(room.role==="host"){
+    if(d.t==="seek"){ broadcast(); }
+    else if((d.t==="join"||d.t==="presence") && typeof d.pid==="string" && typeof d.name==="string"){
+      const name = d.name.slice(0,20).trim()||"Giocatore";
+      const ex = room.players.find(p=>p.id===d.pid);
+      if(ex){ ex.name=name; ex.lastSeen=Date.now(); if(d.t==="join") broadcast(); renderPlayers(); }
+      else if(room.players.length<MAX_PLAYERS){
+        room.players.push({id:d.pid,name,host:false,lastSeen:Date.now()});
+        broadcast(); renderPlayers();
+        showToast("👋 "+name+" è entrato nella stanza");
+      } else if(d.t==="join"){
+        send({t:"full",to:d.pid,msg:"Stanza piena: massimo "+MAX_PLAYERS+" telefoni."});
+      }
+    }
+    /* qualsiasi altra azione da un ospite viene ignorata: chiama solo il banditore */
+  } else {
+    if(d.t==="state"){
+      if(typeof d.seq==="number" && room.gotState && d.seq<=room.seq) return;
+      const st = sanitizePublicState(d.pub); if(!st) return;
+      room.seq=d.seq; room.gotState=true; room.state=st;
+      room.players = Array.isArray(d.players)?d.players:[];
+      stopSeek();
+      if(!room.players.some(p=>p.id===me.id)) send({t:"join",pid:me.id,name:me.name});
+      clearErr(); render();
+    }
+    else if(d.t==="full" && d.to===me.id){ showErr("⚠️ "+d.msg); stopSeek(); }
+  }
+}
+
+function startSeek(){
+  stopSeek();
+  room.seekDelay = 6000;
+  const tick = () => {
+    if(!room||room.role!=="guest"||room.gotState) return;
+    send({t:"seek",pid:me.id,name:me.name});
+    room.seekDelay = Math.min(48000, room.seekDelay*2);
+    room.seekTimer = setTimeout(tick, room.seekDelay);
+  };
+  send({t:"join",pid:me.id,name:me.name});
+  send({t:"seek",pid:me.id,name:me.name});
+  room.seekTimer = setTimeout(tick, room.seekDelay);
+}
+function stopSeek(){ if(room&&room.seekTimer){ clearTimeout(room.seekTimer); room.seekTimer=null; } }
+
+function enterRoom(code,role,saved){
+  leaveRoom(true);
+  room = { code, role, es:null, seen:{}, players:[], state:createState(),
+           seq:0, gotState: role==="host",
+           announceTimer:null, seekTimer:null, seekDelay:6000, presenceTimer:null };
+  if(role==="host"){
+    if(saved){ room.players=saved.players||[]; room.state=saved.state||createState(); room.seq=saved.seq||0; }
+    if(!room.players.some(p=>p.id===me.id))
+      room.players.unshift({id:me.id,name:me.name,host:true,lastSeen:Date.now()});
+    room.players.forEach(p=>{ if(p.id===me.id){p.host=true;p.name=me.name;} p.lastSeen=p.lastSeen||Date.now(); });
+  }
+  room.es = connect(code);
+  $("#screen-home").classList.add("hidden");
+  $("#screen-room").classList.remove("hidden");
+  clearErr(); render();
+  if(role==="host"){
+    broadcast();
+    room.announceTimer = setInterval(()=>{ if(room&&room.role==="host") broadcast(); },60000);
+  } else {
+    startSeek();
+    room.presenceTimer = setInterval(()=>{
+      if(room&&room.role==="guest") send({t:"presence",pid:me.id,name:me.name});
+    },120000);
+    setTimeout(()=>{ if(room&&room.role==="guest"&&!room.gotState)
+      showErr("⏳ Non trovo il banditore: controlla il codice e che la sua pagina sia aperta. Continuo a cercare…");
+    },20000);
+  }
+  window.scrollTo(0,0);
+}
+function leaveRoom(silent){
+  stopMic();
+  if(room){
+    if(room.es) room.es.close();
+    clearInterval(room.announceTimer); clearInterval(room.presenceTimer); stopSeek();
+    room=null;
+  }
+  if(!silent){
+    $("#screen-room").classList.add("hidden");
+    $("#screen-home").classList.remove("hidden");
+    history.replaceState(null,"",location.pathname);
+    refreshResume();
+  }
+}
+
+/* ===== Azioni banditore ===== */
+function hostAction(action){
+  if(!room||room.role!=="host") return;
+  const r = applyHostAction(room.state,true,action);
+  if(!r.ok){ showToast("⚠️ "+r.err); return; }
+  clearErr(); broadcast(); render(true);
+}
+
+/* ===== Microfono (dove supportato) ===== */
+let recog=null, micOn=false, lastVoiceAt=0, lastVoiceN=null;
+function micSupported(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
+function startMic(){
+  if(!micSupported()){ showErr("🎙️ Su questo telefono il riconoscimento vocale non è disponibile (su iPhone/Safari spesso manca): tocca i numeri sul tabellone o usa «Estrai dal sacchetto»."); return; }
+  const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+  recog = new SR();
+  recog.lang="it-IT"; recog.continuous=true; recog.interimResults=false; recog.maxAlternatives=3;
+  recog.onresult = ev => {
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      if(!ev.results[i].isFinal) continue;
+      for(let a=0;a<ev.results[i].length;a++){
+        const n = parseItalianNumber(ev.results[i][a].transcript);
+        if(n!==null){
+          const now=Date.now();
+          if(n===lastVoiceN && now-lastVoiceAt<4000) return; /* eco/duplicato */
+          lastVoiceN=n; lastVoiceAt=now;
+          hostAction({type:"call",n});
+          return;
+        }
+      }
+    }
+  };
+  recog.onerror = e => {
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      stopMic(); showErr("🎙️ Permesso microfono negato: attivalo nelle impostazioni del browser, oppure tocca i numeri sul tabellone.");
+    }
+  };
+  recog.onend = () => { if(micOn){ try{ recog.start(); }catch(e){} } };
+  try{ recog.start(); micOn=true; }catch(e){ showErr("🎙️ Microfono non avviabile: tocca i numeri sul tabellone."); return; }
+  renderMic();
+}
+function stopMic(){
+  micOn=false;
+  if(recog){ try{ recog.onend=null; recog.stop(); }catch(e){} recog=null; }
+  renderMic();
+}
+function renderMic(){
+  const b=$("#btn-mic"); if(!b) return;
+  b.textContent = micOn ? "🛑 Ferma il microfono" : "🎙️ Chiama a voce";
+  b.classList.toggle("mic-on",micOn);
+  $("#listening").classList.toggle("show",micOn);
+}
+
+/* ===== Render ===== */
+function inviteLink(code){ return location.origin+location.pathname+"?room="+code; }
+function renderPlayers(){
+  if(!room) return;
+  const now=Date.now();
+  $("#players").innerHTML = room.players.map(p=>{
+    const on = room.role==="guest" ? true : (p.id===me.id || (now-(p.lastSeen||0))<300000);
+    return '<span class="chip'+(on?" on":"")+'"><span class="dot"></span>'+esc(p.name)+
+      (p.host?' <span class="who">banditore</span>':"")+(p.id===me.id?' <span class="who">(tu)</span>':"")+'</span>';
+  }).join("") || '<span class="hint">Ancora nessuno: invita gli amici col link.</span>';
+}
+function render(pop){
+  if(!room) return;
+  const host = room.role==="host";
+  $("#room-code").textContent = room.code;
+  const roleEl=$("#room-role");
+  roleEl.textContent = host ? "🎩 Banditore" : "👀 Ospite";
+  roleEl.classList.toggle("guest",!host);
+  $("#host-controls").classList.toggle("hidden",!host);
+  $("#guest-note").classList.toggle("hidden",host);
+  $("#room-hint").textContent = host
+    ? "Manda il link agli amici: entrano e vedono la partita in diretta. Chiami tu i numeri."
+    : "Sei collegato alla stanza del banditore: i numeri compaiono qui appena li chiama.";
+  const link=inviteLink(room.code);
+  $("#btn-whatsapp").href = "https://wa.me/?text="+encodeURIComponent(
+    "🎄 Tombola Napoletana online! Entra nella mia stanza e gioca con noi: "+link+" (codice "+room.code+")");
+  renderPlayers();
+
+  const called=room.state.called, last=called[called.length-1];
+  $("#counter").textContent = called.length+" / 90 numeri usciti";
+  const disc=$("#disc");
+  if(last){
+    disc.classList.remove("empty");
+    $("#disc-n").textContent=last;
+    $("#smorfia").textContent=last+" — "+SMORFIA[last-1][0];
+    $("#trad").textContent=SMORFIA[last-1][1];
+    if(pop){ disc.classList.remove("pop"); void disc.offsetWidth; disc.classList.add("pop");
+      if(navigator.vibrate) navigator.vibrate(40); }
+  } else {
+    disc.classList.add("empty"); $("#disc-n").textContent="?";
+    $("#smorfia").textContent="Pronti a iniziare?";
+    $("#trad").textContent="Il banditore chiama il primo numero";
+  }
+  $("#last").innerHTML = called.slice(-8).reverse()
+    .map(n=>'<span class="b">'+n+'</span>').join("");
+  $("#legend-left").textContent = (90-called.length)+" nel sacchetto";
+
+  const board=$("#board");
+  if(!board.children.length){
+    for(let i=1;i<=90;i++){
+      const c=document.createElement("button");
+      c.type="button"; c.className="cell"; c.textContent=i; c.dataset.n=i;
+      c.addEventListener("click",()=>{ if(room&&room.role==="host") hostAction({type:"call",n:i}); });
+      board.appendChild(c);
+    }
+  }
+  for(const c of board.children){
+    const n=Number(c.dataset.n);
+    c.classList.toggle("called",called.includes(n));
+    c.classList.toggle("lastcalled",n===last);
+    c.style.cursor = host ? "pointer" : "default";
+  }
+
+  const pz=$("#prizes");
+  pz.innerHTML = PRIZE_KEYS.map(k=>
+    '<div class="prize"><div class="pn">'+PRIZE_LABELS[k]+'</div>'+
+    (host
+      ? '<input type="number" inputmode="decimal" step="0.5" min="0" data-prize="'+k+'" value="'+room.state.prizes[k]+'" aria-label="Premio '+PRIZE_LABELS[k]+' in euro">'
+      : '<div class="pv">'+fmtEur(room.state.prizes[k])+'</div>')+
+    '</div>').join("");
+  if(host) for(const inp of pz.querySelectorAll("input[data-prize]")){
+    inp.addEventListener("change",()=>{
+      const p=Object.assign({},room.state.prizes);
+      p[inp.dataset.prize]=parseFloat(String(inp.value).replace(",","."));
+      hostAction({type:"prizes",prizes:p});
+    });
+  }
+  $("#prizes-hint").textContent = host
+    ? "Tocca un premio per cambiarlo: si aggiorna su tutti i telefoni."
+    : "Ambo, terno, quaterna, quintina e tombola: chi fa la combinazione prende il premio.";
+  $("#btn-undo").disabled = !called.length;
+  renderMic();
+}
+
+/* ===== Home / avvio ===== */
+function saveName(){
+  me.name = ($("#name").value||"").trim().slice(0,20) || "Giocatore";
+  localStorage.setItem("tombola_name",me.name);
+  return me.name;
+}
+function refreshResume(){
+  let saved=null;
+  try{ saved=JSON.parse(localStorage.getItem("tombola_host")||"null"); }catch(e){}
+  $("#resume-card").style.display = saved&&saved.code ? "block" : "none";
+  return saved;
+}
+$("#name").value = me.name;
+$("#btn-create").addEventListener("click",()=>{ saveName(); enterRoom(genCode(),"host"); });
+$("#btn-join").addEventListener("click",()=>{
+  saveName();
+  const code=($("#join-code").value||"").trim().toUpperCase();
+  if(code.length!==10){ showErr("⚠️ Il codice stanza ha 10 caratteri: ricontrollalo."); return; }
+  enterRoom(code,"guest");
+});
+$("#btn-resume").addEventListener("click",()=>{
+  saveName();
+  const saved=refreshResume();
+  if(saved) enterRoom(saved.code,"host",saved);
+});
+$("#btn-forget").addEventListener("click",()=>{
+  localStorage.removeItem("tombola_host"); refreshResume(); showToast("Stanza dimenticata.");
+});
+$("#btn-draw").addEventListener("click",()=>hostAction({type:"draw"}));
+$("#btn-undo").addEventListener("click",()=>hostAction({type:"undo"}));
+$("#btn-mic").addEventListener("click",()=>{ micOn?stopMic():startMic(); });
+$("#btn-reset").addEventListener("click",()=>{ const d=$("#dlg-reset");
+  if(d.showModal) d.showModal(); else if(confirm("Nuova partita? Il tabellone si azzera per tutti.")) hostAction({type:"reset"}); });
+$("#dlg-reset-no").addEventListener("click",()=>$("#dlg-reset").close());
+$("#dlg-reset-yes").addEventListener("click",()=>{ $("#dlg-reset").close(); hostAction({type:"reset"}); });
+$("#btn-leave").addEventListener("click",()=>leaveRoom(false));
+$("#btn-copy").addEventListener("click",async ()=>{
+  if(!room) return;
+  const link=inviteLink(room.code);
+  try{ await navigator.clipboard.writeText(link); showToast("🔗 Link copiato: incollalo dove vuoi."); }
+  catch(e){
+    const ta=document.createElement("textarea"); ta.value=link; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand("copy"); showToast("🔗 Link copiato."); }
+    catch(e2){ showErr("Copia non riuscita: il link è "+link); }
+    ta.remove();
+  }
+});
+if(!micSupported())
+  $("#mic-hint").textContent="🎙️ Su questo telefono il microfono potrebbe non essere disponibile: tocca i numeri sul tabellone o usa «Estrai dal sacchetto».";
+
+refreshResume();
+const urlRoom=new URLSearchParams(location.search).get("room");
+if(urlRoom && urlRoom.trim().length===10){
+  $("#join-code").value=urlRoom.trim().toUpperCase();
+  if(me.name) enterRoom(urlRoom.trim().toUpperCase(),"guest");
+  else showToast("👋 Scrivi il tuo nome e tocca «Entra nella stanza».");
+}
+
+/* PWA: service worker network-first, auto-reload una tantum su nuova versione */
+if("serviceWorker" in navigator){
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(reloaded) return; reloaded=true; location.reload();
+  });
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
